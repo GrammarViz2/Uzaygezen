@@ -39,7 +39,7 @@
            deps under relocated packages, so they cannot clash with ours. -->
       <groupId>org.apache.hbase</groupId>
       <artifactId>hbase-shaded-client</artifactId>
-      <version>2.6.7</version>
+      <version>3.0.0</version>
       <scope>test</scope>
     </dependency> 
   </dependencies>
