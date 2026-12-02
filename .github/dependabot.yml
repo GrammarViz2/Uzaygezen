@@ -10,10 +10,6 @@ updates:
     groups:
       maven-minor-patch:
         update-types: [minor, patch]
-    ignore:
-      # test-only, 2012-era; upgrading them means rewriting the HBase test, not a version bump
-      - dependency-name: "org.apache.hadoop:*"
-      - dependency-name: "org.apache.hbase:*"
   - package-ecosystem: github-actions
     directory: "/"
     schedule:

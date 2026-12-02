@@ -32,24 +32,15 @@
       <artifactId>easymock</artifactId>
       <version>5.7.0</version>
       <scope>test</scope>
-    </dependency> 
-    <dependency>
-      <groupId>org.apache.hadoop</groupId>
-      <artifactId>hadoop-core</artifactId>
-      <version>1.1.1</version>
-      <scope>test</scope>
     </dependency>
     <dependency>
+      <!-- Test-only: HBaseQueryTest runs Uzaygezen range queries as HBase scans
+           against an in-memory Table mock. The shaded client bundles its third-party
+           deps under relocated packages, so they cannot clash with ours. -->
       <groupId>org.apache.hbase</groupId>
-      <artifactId>hbase</artifactId>
-      <version>0.94.2</version>
+      <artifactId>hbase-shaded-client</artifactId>
+      <version>2.6.7</version>
       <scope>test</scope>
-      <exclusions>
-        <exclusion>
-          <groupId>log4j</groupId>
-          <artifactId>log4j</artifactId>
-        </exclusion>
-      </exclusions>
     </dependency> 
   </dependencies>
 </project>

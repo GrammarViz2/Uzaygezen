@@ -29,7 +29,6 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import org.apache.commons.lang3.tuple.Pair;
-import org.apache.hadoop.hbase.KeyValue;
 import org.apache.hadoop.hbase.client.Put;
 import org.apache.hadoop.hbase.client.Result;
 import org.apache.hadoop.hbase.client.ResultScanner;
@@ -39,7 +38,6 @@ import org.junit.Test;
 
 import com.google.common.base.Functions;
 import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Iterators;
 import com.google.common.primitives.Ints;
 import com.google.uzaygezen.core.BacktrackingQueryBuilder;
@@ -91,7 +89,7 @@ public class HBaseQueryTest {
    * non-cached arbitrary-precision data.
    */
   @Test
-  public void queryHBase() throws IOException, InterruptedException {
+  public void queryHBase() throws IOException {
     MockHTable table = MockHTable.create();
     final byte[] family = "FAMILY".getBytes(StandardCharsets.ISO_8859_1);
     /*
@@ -232,10 +230,11 @@ public class HBaseQueryTest {
       BigInteger endBigInteger = indexRange.getIndexRange().getEnd();
       final Scan scan;
       if (endBigInteger.testBit(spec.sumBitsPerDimension())) {
-        scan = new Scan(start.toBigEndianByteArray());
+        scan = new Scan().withStartRow(start.toBigEndianByteArray());
       } else {
         end.copyFrom(endBigInteger);
-        scan = new Scan(start.toBigEndianByteArray(), end.toBigEndianByteArray());
+        scan = new Scan().withStartRow(start.toBigEndianByteArray())
+          .withStopRow(end.toBigEndianByteArray());
       }
       scans[i] = scan;
     }
@@ -329,7 +328,7 @@ public class HBaseQueryTest {
 
   private static void populateTable(
     final byte[] family, final byte[][] qualifiers, MultiDimensionalSpec spec, int[][] data,
-    SpaceFillingCurve sfc, MockHTable table) throws IOException, InterruptedException {
+    SpaceFillingCurve sfc, MockHTable table) throws IOException {
     BitVector[] point = new BitVector[spec.getBitsPerDimension().size()];
     BitVector index = BitVectorFactories.OPTIMAL.apply(spec.sumBitsPerDimension());
     for (int j = 0; j < spec.getBitsPerDimension().size(); ++j) {
@@ -344,17 +343,15 @@ public class HBaseQueryTest {
       sfc.index(point, 0, index);
       byte[] row = index.toBigEndianByteArray();
       Put put = new Put(row);
-      KeyValue[] keyValues = new KeyValue[qualifiers.length];
-      for (int k = 0; k < qualifiers.length; ++k) {
+      for (byte[] qualifier : qualifiers) {
         // Put a nice string representation of the data point in the dummy
         // column.
-        keyValues[k] = new KeyValue(row, family, qualifiers[k], Arrays.toString(data[i]).getBytes(
+        put.addColumn(family, qualifier, Arrays.toString(data[i]).getBytes(
           StandardCharsets.ISO_8859_1));
       }
-      put.setFamilyMap(ImmutableMap.of(family, Arrays.asList(keyValues)));
       puts[i] = put;
     }
-    table.batch(Arrays.asList(puts));
+    table.put(Arrays.asList(puts));
   }
 
   /**
